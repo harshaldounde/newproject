@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Will You Be My Girlfriend?</title>
+    <style>
+        :root{
+            --bg1:#0b1220;
+            --bg2:#0f2546;
+            --card:#071025aa;
+            --accent:#ff4d94;
+            --accent-2:#ff8ab8;
+            --muted:rgba(255,255,255,0.7);
+            --text:#fcfcff;
+        }
+        *{box-sizing:border-box}
+        html,body{height:100%;margin:0}
+        body{
+            font-family: Inter,Segoe UI,system-ui,Roboto,"Helvetica Neue",Arial;
+            color:var(--text);
+            display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;
+            background: linear-gradient(120deg,var(--bg1),var(--bg2));
+            background-size: 400% 400%;
+            animation:bgShift 14s ease infinite;
+        }
+
+        @keyframes bgShift{
+            0%{background-position:0% 50%}
+            50%{background-position:100% 50%}
+            100%{background-position:0% 50%}
+        }
+
+        /* card */
+        .card{
+            width:min(820px,96vw);
+            border-radius:18px;
+            padding:22px;
+            position:relative;
+            overflow:visible;
+            box-shadow:0 18px 60px rgba(4,8,20,0.6);
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border:1px solid rgba(255,255,255,0.04);
+            backdrop-filter: blur(6px);
+        }
+
+        .head{display:flex;gap:14px;align-items:center}
+        .logo{
+            width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+            background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 8px 30px rgba(255,77,148,0.12);
+            animation:beat 1s infinite ease-in-out;
+        }
+        .logo svg{width:34px;height:34px;fill:white}
+        @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+
+        .title{font-weight:800;font-size:20px}
+        .subtitle{color:var(--muted);font-size:13px;margin-top:6px}
+
+        .stage{display:flex;gap:20px;align-items:center;margin-top:18px}
+        .message{
+            flex:1;min-height:180px;border-radius:14px;padding:22px;display:flex;align-items:center;justify-content:center;position:relative;
+            background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+            overflow:hidden;
+        }
+
+        .msg-text{font-size:34px;font-weight:800;text-align:center;line-height:1.03;opacity:0;transform:translateY(14px);animation:reveal 0.9s forwards 0.15s}
+        @keyframes reveal{to{opacity:1;transform:none}}
+
+        /* controls */
+        .controls{width:220px;display:flex;flex-direction:column;gap:12px}
+        .btn{appearance:none;border:0;padding:14px;border-radius:12px;font-weight:800;cursor:pointer}
+        .btn-yes{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;box-shadow:0 12px 30px rgba(255,77,148,0.12)}
+        .btn-no{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,0.07)}
+
+        /* overlay when accepted */
+        .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px;background:linear-gradient(180deg, rgba(1,6,12,0.6), rgba(1,6,12,0.72));border-radius:18px;opacity:0;pointer-events:none;transition:opacity .35s;z-index:8}
+        .overlay.show{opacity:1;pointer-events:auto}
+        .overlay h2{font-size:32px;margin:0}
+
+        /* decorative floating hearts */
+        .bg-hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+        .bg-hearts span{position:absolute;font-size:18px;opacity:0.12;filter:blur(.2px);animation:floatUp linear infinite}
+        @keyframes floatUp{0%{transform:translateY(30vh) scale(.9);opacity:.12}100%{transform:translateY(-20vh) scale(1.2);opacity:0}}
+
+        /* confetti container */
+        .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+
+        /* gift modal */
+        .gift{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .3s}
+        .gift.show{opacity:1;pointer-events:auto}
+        .gift-card{width:min(360px,90vw);background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:16px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px;border:1px solid rgba(255,255,255,0.04)}
+        .gift-title{font-weight:800;font-size:16px}
+        .ring{transform:scale(0);transition:transform .45s cubic-bezier(.2,.9,.28,1), opacity .4s;opacity:0;display:flex;align-items:center;justify-content:center}
+        .ring.show{transform:scale(1);opacity:1}
+        .gift-card .btn{width:80%;}
+
+        .note{margin-top:14px;color:rgba(255,255,255,0.45);font-size:13px;text-align:center}
+
+        /* responsive */
+        @media (max-width:760px){
+            .stage{flex-direction:column}
+            .controls{width:100%;flex-direction:row}
+            .controls .btn{flex:1}
+            .msg-text{font-size:22px}
+            .logo{width:52px;height:52px}
+        }
+    </style>
+</head>
+<body>
+    <div class="card" role="main" aria-label="Proposal card">
+        <div class="head">
+            <div class="logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.6-7.1C-0.3 10.1 3.6 4.5 8 6.6 9.7 7.5 12 9.6 12 9.6s2.3-2.1 4-2.9c4.4-2.1 8.3 3.5 5.6 7.3C19.5 16.3 12 21 12 21z"/></svg>
+            </div>
+            <div>
+                <div class="title">A Little Question</div>
+                <div class="subtitle">I made this just for you — open when you're ready.</div>
+            </div>
+        </div>
+
+        <div class="stage">
+            <div class="message" id="message">
+                <div class="msg-text" id="msgText">Will you be my girlfriend? 💖</div>
+                <div class="bg-hearts" id="bgHearts" aria-hidden="true"></div>
+                <div class="confetti" id="confetti" aria-hidden="true"></div>
+                                <div class="overlay" id="overlay" aria-hidden="true">
+                                        <h2>Yes! ✨</h2>
+                                        <p>I'm so happy — can't wait to share everything with you.</p>
+                                </div>
+                                <!-- Gift modal shown after acceptance -->
+                                <div class="gift" id="gift" aria-hidden="true">
+                                        <div class="gift-card" role="dialog" aria-label="Gift">
+                                                <div class="gift-title">A little gift for you</div>
+                                                <button class="btn btn-yes" id="openGiftBtn">Open Gift 🎁</button>
+                                                <div class="ring" id="ring" aria-hidden="true">
+                                                        <!-- simple ring SVG -->
+                                                        <svg viewBox="0 0 64 64" width="120" height="120" aria-hidden="true">
+                                                                <defs>
+                                                                    <linearGradient id="g1" x1="0" x2="1">
+                                                                        <stop offset="0" stop-color="#fff7f9"/>
+                                                                        <stop offset="1" stop-color="#ffd6ea"/>
+                                                                    </linearGradient>
+                                                                </defs>
+                                                                <g transform="translate(2,2)">
+                                                                    <circle cx="30" cy="34" r="16" fill="none" stroke="url(#g1)" stroke-width="6"/>
+                                                                    <path d="M30 18 L36 8 L44 12 L40 20 Z" fill="#ffe6f2" stroke="#ff9cc3" stroke-width="1.2"/>
+                                                                    <circle cx="36" cy="10" r="3.2" fill="#fff" opacity="0.95"/>
+                                                                </g>
+                                                        </svg>
+                                                </div>
+                                        </div>
+                                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-yes" id="yesBtn">Yes, of course 💕</button>
+                <button class="btn btn-no" id="noBtn">No...</button>
+            </div>
+        </div>
+
+        <div class="note">Tip: Tap <strong>Yes</strong> to celebrate. Try on mobile — it's responsive.</div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const overlay = document.getElementById('overlay');
+        const gift = document.getElementById('gift');
+        const openGiftBtn = document.getElementById('openGiftBtn');
+        const ring = document.getElementById('ring');
+        const confetti = document.getElementById('confetti');
+        const bgHearts = document.getElementById('bgHearts');
+        const msgText = document.getElementById('msgText');
+
+        // create subtle background hearts
+        function createHearts(count=18){
+            bgHearts.innerHTML = '';
+            for(let i=0;i<count;i++){
+                const s = document.createElement('span');
+                s.textContent = '❤';
+                const left = Math.random()*100;
+                const size = 12 + Math.random()*24;
+                s.style.left = left + 'vw';
+                s.style.bottom = (-10 - Math.random()*30) + 'vh';
+                s.style.fontSize = size + 'px';
+                s.style.animationDuration = 8 + Math.random()*8 + 's';
+                s.style.opacity = 0.08 + Math.random()*0.18;
+                bgHearts.appendChild(s);
+            }
+        }
+
+        createHearts();
+
+        // spawn confetti pieces when accepted
+        function spawnConfetti(n=30){
+            confetti.innerHTML = '';
+            const cols = ['#ff4d94','#ffd166','#7afcff','#8affb0','#ff7ab1'];
+            for(let i=0;i<n;i++){
+                const el = document.createElement('div');
+                const w = 6 + Math.random()*12;
+                el.style.width = w + 'px'; el.style.height = (4 + Math.random()*10) + 'px';
+                el.style.background = cols[i%cols.length];
+                el.style.position = 'absolute';
+                el.style.left = (10 + Math.random()*80) + '%';
+                el.style.top = '-10%';
+                el.style.borderRadius = Math.random()>0.6 ? '50%' : '2px';
+                el.style.opacity = 0.95;
+                el.style.transform = 'rotate(' + (Math.random()*360) + 'deg)';
+                el.style.transition = 'transform 1.8s linear, top 1.8s linear, opacity 1.8s linear';
+                confetti.appendChild(el);
+                // animate with timeout for stagger
+                setTimeout(()=>{
+                    el.style.top = (60 + Math.random()*40) + '%';
+                    el.style.transform = 'rotate(' + (720 + Math.random()*720) + 'deg)';
+                    el.style.opacity = 1;
+                }, Math.random()*300);
+            }
+            // clear after animation
+            setTimeout(()=>confetti.innerHTML = '', 2600);
+        }
+
+        // Yes action — show overlay then gift
+        yesBtn.addEventListener('click', ()=>{
+            msgText.style.transform = 'scale(1.02)';
+            msgText.style.transition = 'transform .25s ease';
+            setTimeout(()=>{ msgText.style.transform = 'none' }, 300);
+            spawnConfetti(36);
+            overlay.classList.add('show');
+            // reveal the gift modal shortly after overlay
+            setTimeout(()=>{
+                gift.classList.add('show');
+                // small pop for gift
+                openGiftBtn.animate([{transform:'scale(.98)'},{transform:'scale(1)'}],{duration:300,easing:'ease'});
+            }, 900);
+        });
+
+        // Open gift -> reveal ring
+        openGiftBtn.addEventListener('click', ()=>{
+            ring.classList.add('show');
+            spawnConfetti(22);
+            openGiftBtn.disabled = true;
+        });
+
+        // No button dodges cursor (desktop) and moves on touch (mobile)
+        function moveNoButton(){
+            const parentRect = document.body.getBoundingClientRect();
+            const x = Math.random()*(parentRect.width - noBtn.offsetWidth);
+            const y = Math.random()*(parentRect.height - noBtn.offsetHeight);
+            noBtn.style.position = 'relative';
+            noBtn.style.transform = `translate(${x - noBtn.offsetLeft}px, ${y - noBtn.offsetTop}px)`;
+        }
+
+        noBtn.addEventListener('mouseenter', ()=>{
+            if(window.innerWidth > 520) moveNoButton();
+        });
+        noBtn.addEventListener('touchstart', (e)=>{ e.preventDefault(); moveNoButton(); });
+
+        // close overlay on Escape or click overlay; also hide gift/ring
+        document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ overlay.classList.remove('show'); gift.classList.remove('show'); ring.classList.remove('show'); openGiftBtn.disabled = false; } });
+        overlay.addEventListener('click', ()=>{ overlay.classList.remove('show'); gift.classList.remove('show'); ring.classList.remove('show'); openGiftBtn.disabled = false; });
+    </script>
+</body>
+</html>
